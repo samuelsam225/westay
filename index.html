@@ -1,0 +1,2776 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeStay — Platform Architecture Overview</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --white: #ffffff;
+        --off-white: #f8f9fb;
+        --page-bg: #f2f4f7;
+        --ink: #0d1117;
+        --ink-80: #1e2530;
+        --ink-50: #6b7685;
+        --ink-30: #9ba5b0;
+        --ink-10: #e8ebf0;
+        --ink-05: #f2f4f7;
+
+        --teal: #0a7e6a;
+        --teal-mid: #0ea88d;
+        --teal-light: #e6f6f3;
+        --teal-border: #b2e4dc;
+
+        --violet: #4f35c8;
+        --violet-mid: #6b52d9;
+        --violet-light: #eee9ff;
+        --violet-border: #c4b8f5;
+
+        --slate: #1f3a5f;
+        --slate-mid: #2d5589;
+        --slate-light: #e8eff8;
+        --slate-border: #b8cce4;
+
+        --amber: #b5620a;
+        --amber-mid: #e07b12;
+        --amber-light: #fef3e6;
+        --amber-border: #f5cfa0;
+
+        --green: #1a6b3c;
+        --green-mid: #22a05a;
+        --green-light: #e8f7ee;
+        --green-border: #a8dfc0;
+
+        --red: #b01c1c;
+        --red-mid: #d93030;
+        --red-light: #fdeded;
+
+        --shadow-sm:
+          0 1px 3px rgba(13, 17, 23, 0.06), 0 1px 2px rgba(13, 17, 23, 0.04);
+        --shadow-md:
+          0 4px 12px rgba(13, 17, 23, 0.08), 0 2px 4px rgba(13, 17, 23, 0.04);
+        --shadow-lg:
+          0 12px 32px rgba(13, 17, 23, 0.1), 0 4px 8px rgba(13, 17, 23, 0.06);
+      }
+
+      html {
+        background: var(--page-bg);
+      }
+
+      body {
+        font-family: "Roboto", sans-serif;
+        color: var(--ink);
+        background: var(--page-bg);
+        padding: 0;
+        min-height: 100vh;
+      }
+
+      .page {
+        width: 100%;
+        padding: 52px 48px 72px;
+        background: var(--white);
+        min-height: 100vh;
+      }
+
+      /* ── HEADER ── */
+      .doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 44px;
+        padding-bottom: 32px;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .doc-header-left {
+      }
+
+      .doc-eyebrow {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--ink-50);
+        margin-bottom: 10px;
+      }
+
+      .doc-title {
+        font-family: "Roboto", sans-serif;
+        font-size: 34px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.1;
+        letter-spacing: -0.5px;
+      }
+
+      .doc-title em {
+        font-style: italic;
+        font-weight: 300;
+        color: var(--teal);
+      }
+
+      .doc-subtitle {
+        font-size: 14px;
+        color: var(--ink-50);
+        margin-top: 10px;
+        font-weight: 400;
+        line-height: 1.5;
+      }
+
+      .doc-header-right {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .doc-meta {
+        font-size: 11.5px;
+        color: var(--ink-50);
+        font-weight: 400;
+      }
+
+      .doc-badge {
+        display: inline-block;
+        padding: 5px 14px;
+        background: var(--ink);
+        color: var(--white);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        border-radius: 3px;
+      }
+
+      /* ── SECTION LABELS ── */
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .section-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--ink-50);
+      }
+
+      .section-line {
+        flex: 1;
+        height: 1px;
+        background: var(--ink-10);
+      }
+
+      /* ── THREE TIER COLUMNS ── */
+      .tier-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 14px;
+      }
+
+      .tier-card {
+        background: var(--white);
+        border: 1.5px solid var(--ink-10);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow 0.2s;
+      }
+
+      .tier-card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      .tier-header {
+        padding: 18px 20px 16px;
+        border-bottom: 1.5px solid var(--ink-10);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .tier-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .tier-card.guest .tier-icon {
+        background: var(--teal-light);
+      }
+      .tier-card.host .tier-icon {
+        background: var(--violet-light);
+      }
+      .tier-card.admin .tier-icon {
+        background: var(--slate-light);
+      }
+
+      .tier-card.guest .tier-header {
+        border-bottom-color: var(--teal-border);
+        background: linear-gradient(to bottom, var(--teal-light), var(--white));
+      }
+      .tier-card.host .tier-header {
+        border-bottom-color: var(--violet-border);
+        background: linear-gradient(
+          to bottom,
+          var(--violet-light),
+          var(--white)
+        );
+      }
+      .tier-card.admin .tier-header {
+        border-bottom-color: var(--slate-border);
+        background: linear-gradient(
+          to bottom,
+          var(--slate-light),
+          var(--white)
+        );
+      }
+
+      .tier-card.guest {
+        border-top: 3px solid var(--teal-mid);
+      }
+      .tier-card.host {
+        border-top: 3px solid var(--violet-mid);
+      }
+      .tier-card.admin {
+        border-top: 3px solid var(--slate-mid);
+      }
+
+      .tier-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .tier-card.guest .tier-name {
+        color: var(--teal);
+      }
+      .tier-card.host .tier-name {
+        color: var(--violet);
+      }
+      .tier-card.admin .tier-name {
+        color: var(--slate);
+      }
+
+      .tier-role {
+        font-size: 11px;
+        color: var(--ink-50);
+        margin-top: 1px;
+        font-weight: 400;
+      }
+
+      .feat-list {
+        padding: 10px 0 8px;
+      }
+
+      .feat-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 20px;
+      }
+
+      .feat-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .feat-body {
+      }
+
+      .feat-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink-80);
+        line-height: 1.3;
+      }
+
+      .feat-desc {
+        font-size: 11px;
+        color: var(--ink-50);
+        margin-top: 1px;
+        line-height: 1.4;
+      }
+
+      /* ── FLOW ARROWS ── */
+      .flow-arrows {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 14px;
+      }
+
+      .flow-arrow {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+
+      .fa-line {
+        width: 1.5px;
+        height: 22px;
+        background: var(--ink-30);
+      }
+
+      .fa-head {
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 7px solid var(--ink-30);
+      }
+
+      /* ── BACKEND GRID ── */
+      .backend-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 14px;
+      }
+
+      .backend-card {
+        background: var(--white);
+        border: 1.5px solid var(--ink-10);
+        border-radius: 12px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .backend-card.api {
+        border-top: 3px solid var(--ink);
+      }
+      .backend-card.infra {
+        border-top: 3px solid var(--ink-50);
+      }
+
+      .bc-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .bc-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--ink-05);
+        border: 1px solid var(--ink-10);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .bc-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: 0.1px;
+      }
+
+      .bc-sub {
+        font-size: 11px;
+        color: var(--ink-50);
+        margin-top: 1px;
+      }
+
+      .services-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+
+      .svc-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 11px;
+        background: var(--off-white);
+        border: 1px solid var(--ink-10);
+        border-radius: 7px;
+        font-size: 11.5px;
+        color: var(--ink-80);
+        font-weight: 400;
+      }
+
+      .svc-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--ink-30);
+      }
+
+      /* ── CHANNEX + OTA ── */
+      .ota-section {
+        display: grid;
+        grid-template-columns: 1fr 64px 1fr;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 14px;
+      }
+
+      .channex-card {
+        background: var(--white);
+        border: 1.5px solid var(--amber-border);
+        border-top: 3px solid var(--amber-mid);
+        border-radius: 12px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow-sm);
+        height: 100%;
+      }
+
+      .ota-card {
+        background: var(--white);
+        border: 1.5px solid var(--ink-10);
+        border-top: 3px solid var(--ink-30);
+        border-radius: 12px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow-sm);
+        height: 100%;
+      }
+
+      .ch-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .ch-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--amber-light);
+        border: 1px solid var(--amber-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ch-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--amber);
+      }
+
+      .ch-sub {
+        font-size: 11px;
+        color: var(--ink-50);
+        margin-top: 1px;
+      }
+
+      .ch-desc {
+        font-size: 11.5px;
+        color: var(--ink-50);
+        line-height: 1.65;
+        margin-bottom: 14px;
+      }
+
+      .ch-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .ch-tag {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        padding: 3px 9px;
+        background: var(--amber-light);
+        color: var(--amber);
+        border: 1px solid var(--amber-border);
+        border-radius: 4px;
+      }
+
+      .sync-mid {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .sync-arrow-line {
+        width: 36px;
+        height: 1.5px;
+        background: var(--amber-mid);
+        position: relative;
+      }
+
+      .sync-arrow-line.right::after {
+        content: "";
+        position: absolute;
+        right: -1px;
+        top: -4px;
+        width: 0;
+        height: 0;
+        border-top: 4.5px solid transparent;
+        border-bottom: 4.5px solid transparent;
+        border-left: 7px solid var(--amber-mid);
+      }
+
+      .sync-arrow-line.left::after {
+        content: "";
+        position: absolute;
+        left: -1px;
+        top: -4px;
+        width: 0;
+        height: 0;
+        border-top: 4.5px solid transparent;
+        border-bottom: 4.5px solid transparent;
+        border-right: 7px solid var(--amber-mid);
+      }
+
+      .sync-text {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--amber-mid);
+      }
+
+      .ota-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .ota-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--ink-05);
+        border: 1px solid var(--ink-10);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ota-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .ota-sub {
+        font-size: 11px;
+        color: var(--ink-50);
+        margin-top: 1px;
+      }
+
+      .ota-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .ota-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--ink-80);
+      }
+
+      .ota-logo {
+        padding: 2px 9px;
+        border-radius: 4px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        min-width: 80px;
+        text-align: center;
+      }
+
+      .ota-logo.airbnb {
+        background: #fff0ee;
+        color: #ff5a5f;
+        border: 1px solid #ffd0ce;
+      }
+      .ota-logo.booking {
+        background: #e8f0fb;
+        color: #0052cc;
+        border: 1px solid #c0d3f5;
+      }
+      .ota-logo.vrbo {
+        background: #e8f6f0;
+        color: #0a6e3d;
+        border: 1px solid #a8dcbf;
+      }
+      .ota-logo.expedia {
+        background: #fff8e8;
+        color: #b8870a;
+        border: 1px solid #f5d88a;
+      }
+
+      .ota-more {
+        font-size: 11px;
+        color: var(--ink-30);
+        font-style: italic;
+        margin-top: 4px;
+        padding-left: 2px;
+      }
+
+      /* ── DIVIDER ── */
+      .h-rule {
+        height: 1.5px;
+        background: var(--ink-10);
+        margin: 32px 0;
+      }
+
+      /* ── PAYMENT GATEWAYS ── */
+      .pay-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .pay-card {
+        background: var(--white);
+        border: 1.5px solid var(--ink-10);
+        border-radius: 12px;
+        padding: 18px 18px 16px;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+      }
+
+      .pay-card .recommend-tag {
+        position: absolute;
+        top: -1px;
+        right: 14px;
+        background: var(--green-mid);
+        color: var(--white);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 0 0 5px 5px;
+      }
+
+      .pay-card.ps {
+        border-top: 3px solid var(--green-mid);
+      }
+      .pay-card.fw {
+        border-top: 3px solid var(--amber-mid);
+      }
+      .pay-card.hb {
+        border-top: 3px solid var(--slate-mid);
+      }
+      .pay-card.st {
+        border-top: 3px solid var(--violet-mid);
+      }
+
+      .pay-logo-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .pay-logo-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--ink-10);
+      }
+
+      .pay-card.ps .pay-logo-box {
+        background: var(--green-light);
+      }
+      .pay-card.fw .pay-logo-box {
+        background: var(--amber-light);
+      }
+      .pay-card.hb .pay-logo-box {
+        background: var(--slate-light);
+      }
+      .pay-card.st .pay-logo-box {
+        background: var(--violet-light);
+      }
+
+      .pay-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .pay-tagline {
+        font-size: 10.5px;
+        color: var(--ink-50);
+        margin-top: 1px;
+      }
+
+      .pay-desc {
+        font-size: 11.5px;
+        color: var(--ink-50);
+        line-height: 1.55;
+        margin-bottom: 12px;
+      }
+
+      .pay-features {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .pay-feat {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: var(--ink-80);
+      }
+
+      .pay-check {
+        flex-shrink: 0;
+      }
+
+      /* ── MOMO SECTION ── */
+      .momo-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+
+      .momo-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: var(--off-white);
+        border: 1px solid var(--ink-10);
+        border-radius: 10px;
+      }
+
+      .momo-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .momo-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .momo-desc {
+        font-size: 10.5px;
+        color: var(--ink-50);
+        margin-top: 1px;
+      }
+
+      /* ── FOOTER ── */
+      .doc-footer {
+        margin-top: 44px;
+        padding-top: 20px;
+        border-top: 1px solid var(--ink-10);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .footer-left {
+        font-size: 11px;
+        color: var(--ink-30);
+      }
+      .footer-right {
+        font-size: 11px;
+        color: var(--ink-30);
+      }
+
+      /* ── CENTRE ARROW ── */
+      .centre-arrow {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <!-- ═══════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+      <header class="doc-header">
+        <div class="doc-header-left">
+          <div class="doc-eyebrow">
+            WeStay · Technical Architecture · Board Document
+          </div>
+          <h1 class="doc-title">
+            WeStay Platform <em>Architecture</em> Overview
+          </h1>
+          <p class="doc-subtitle">
+            Short-term apartment &amp; room reservation platform · Ghana market
+            · Sino-African focus<br />Three-tier architecture: Guest Interface ·
+            Host Interface · Admin Backend
+          </p>
+        </div>
+        <div class="doc-header-right">
+          <span class="doc-badge">Confidential</span>
+          <div class="doc-meta">Version 1.0</div>
+          <div class="doc-meta">June 2026</div>
+        </div>
+      </header>
+
+      <!-- ═══════════════════════════════════════
+     TIER 1 — USER-FACING INTERFACES
+════════════════════════════════════════ -->
+      <div class="section-head">
+        <div class="section-label">Tier 1 — User-facing interfaces</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="tier-grid">
+        <!-- GUEST -->
+        <div class="tier-card guest">
+          <div class="tier-header">
+            <div class="tier-icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0A7E6A"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div>
+              <div class="tier-name">Guest Interface</div>
+              <div class="tier-role">Renters &amp; travelers</div>
+            </div>
+          </div>
+          <div class="feat-list">
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Search &amp; Discovery</div>
+                <div class="feat-desc">
+                  Filter by location, price, type, rating
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                  />
+                  <path d="m9 16 2 2 4-4" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Instant Booking</div>
+                <div class="feat-desc">
+                  Confirm without back-and-forth messaging
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="20" height="14" x="2" y="5" rx="2" />
+                  <path d="M2 10h20" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">GHS Payments</div>
+                <div class="feat-desc">
+                  Mobile Money, bank card, Visa/Mastercard
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">KYC Identity Verification</div>
+                <div class="feat-desc">
+                  ID, phone &amp; passport — multi-channel
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Two-way Reviews</div>
+                <div class="feat-desc">
+                  Guest &amp; host accountability system
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">In-app Messaging</div>
+                <div class="feat-desc">Direct chat between guest and host</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0EA88D"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path
+                    d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                  />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Multi-language Support</div>
+                <div class="feat-desc">English · Chinese · French</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOST -->
+        <div class="tier-card host">
+          <div class="tier-header">
+            <div class="tier-icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4F35C8"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </div>
+            <div>
+              <div class="tier-name">Host Interface</div>
+              <div class="tier-role">Property owners &amp; managers</div>
+            </div>
+          </div>
+          <div class="feat-list">
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                  />
+                  <path
+                    d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                  />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Listing Management</div>
+                <div class="feat-desc">
+                  Photos, description, price, house rules
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Availability Calendar</div>
+                <div class="feat-desc">Real-time, prevents double bookings</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="12" x2="12" y1="1" y2="23" />
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Earnings Dashboard</div>
+                <div class="feat-desc">
+                  Real-time stats, auto-settle to MoMo
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M21 2H3v16h5l3 3 3-3h7V2z" />
+                  <path d="M7.5 7.5h9M7.5 11.5h6" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">OTA One-click Sync</div>
+                <div class="feat-desc">
+                  Push listings to Airbnb &amp; Booking.com
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Unified Inbox</div>
+                <div class="feat-desc">
+                  All platform bookings in one dashboard
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                  <path d="M4.93 4.93a10 10 0 0 0 0 14.14" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Notification &amp; Reminders</div>
+                <div class="feat-desc">Booking alerts, check-in reminders</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6B52D9"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" x2="8" y1="13" y2="13" />
+                  <line x1="16" x2="8" y1="17" y2="17" />
+                  <polyline points="10 9 9 9 8 9" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Custom Stay Rules</div>
+                <div class="feat-desc">Check-in/out, deposit, minimum stay</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div class="tier-card admin">
+          <div class="tier-header">
+            <div class="tier-icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1F3A5F"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="7" height="7" x="3" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="14" rx="1" />
+                <rect width="7" height="7" x="3" y="14" rx="1" />
+              </svg>
+            </div>
+            <div>
+              <div class="tier-name">Admin Backend</div>
+              <div class="tier-role">Platform operations team</div>
+            </div>
+          </div>
+          <div class="feat-list">
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="18" x2="18" y1="20" y2="10" />
+                  <line x1="12" x2="12" y1="20" y2="4" />
+                  <line x1="6" x2="6" y1="20" y2="14" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Operations Dashboard</div>
+                <div class="feat-desc">Orders, GMV, occupancy rates live</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">KYC System</div>
+                <div class="feat-desc">Multi-channel identity verification</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Content Moderation</div>
+                <div class="feat-desc">
+                  AI + human review of listings &amp; images
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                  />
+                  <line x1="12" x2="12" y1="9" y2="13" />
+                  <line x1="12" x2="12.01" y1="17" y2="17" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Violation Monitoring</div>
+                <div class="feat-desc">
+                  Detect &amp; suspend bad actors instantly
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Dispute Resolution</div>
+                <div class="feat-desc">
+                  Ticketing, arbitration &amp; mediation
+                </div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                  />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Payment Settlement</div>
+                <div class="feat-desc">Multi-currency, automated payouts</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5589"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  />
+                </svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Multi-language Support</div>
+                <div class="feat-desc">Live agent tools with log tracking</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /tier-grid -->
+
+      <!-- ── FLOW ARROWS ── -->
+      <div class="flow-arrows">
+        <div class="flow-arrow">
+          <div class="fa-line"></div>
+          <div class="fa-head"></div>
+        </div>
+        <div class="flow-arrow">
+          <div class="fa-line"></div>
+          <div class="fa-head"></div>
+        </div>
+        <div class="flow-arrow">
+          <div class="fa-line"></div>
+          <div class="fa-head"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════
+     TIER 2 — CORE BACKEND
+════════════════════════════════════════ -->
+      <div class="section-head">
+        <div class="section-label">Tier 2 — Core infrastructure</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="backend-grid">
+        <div class="backend-card api">
+          <div class="bc-header">
+            <div class="bc-icon">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0D1117"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <div>
+              <div class="bc-title">Core Backend API</div>
+              <div class="bc-sub">Node.js / Express · REST + WebSocket</div>
+            </div>
+          </div>
+          <div class="services-grid">
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Booking engine
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Auth &amp; sessions
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Payment gateway
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Push notifications
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Search &amp; filter
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Calendar sync
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Review engine
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #0a7e6a"></div>
+              Messaging (WS)
+            </div>
+          </div>
+        </div>
+
+        <div class="backend-card infra" style="border-top: 3px solid #6b7685">
+          <div class="bc-header">
+            <div class="bc-icon">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#6B7685"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+              </svg>
+            </div>
+            <div>
+              <div class="bc-title">Data &amp; Infrastructure</div>
+              <div class="bc-sub">
+                Vercel · Cloudinary · Arkesel · Google Maps · DeepL
+              </div>
+            </div>
+          </div>
+
+          <!-- DB OPTIONS LABEL -->
+          <div
+            style="
+              font-size: 10px;
+              font-weight: 700;
+              letter-spacing: 1.5px;
+              text-transform: uppercase;
+              color: #9ba5b0;
+              margin-bottom: 10px;
+            "
+          >
+            Database Options — select one
+          </div>
+
+          <!-- THREE DB CARDS -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr 1fr;
+              gap: 10px;
+              margin-bottom: 14px;
+            "
+          >
+            <!-- Supabase -->
+            <div
+              style="
+                background: #f8fffe;
+                border: 1.5px solid #b2e4dc;
+                border-top: 3px solid #0ea88d;
+                border-radius: 9px;
+                padding: 12px 13px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 8px;
+                "
+              >
+                <div
+                  style="
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 6px;
+                    background: #e6f6f3;
+                    border: 1px solid #b2e4dc;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                  "
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0A7E6A"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+                  </svg>
+                </div>
+                <div>
+                  <div
+                    style="
+                      font-size: 12px;
+                      font-weight: 700;
+                      color: #0a7e6a;
+                      font-family: &quot;Roboto&quot;, sans-serif;
+                    "
+                  >
+                    Supabase
+                  </div>
+                  <div style="font-size: 10px; color: #6b7685">PostgreSQL</div>
+                </div>
+              </div>
+              <div
+                style="
+                  font-size: 10.5px;
+                  color: #6b7685;
+                  line-height: 1.55;
+                  margin-bottom: 8px;
+                "
+              >
+                Managed Postgres with built-in auth, real-time subscriptions,
+                and REST/GraphQL APIs out of the box.
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0A7E6A"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Relational &amp; structured data
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0A7E6A"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Built-in auth &amp; row security
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0A7E6A"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Real-time subscriptions
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0A7E6A"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Generous free tier
+                </div>
+              </div>
+              <div
+                style="
+                  margin-top: 9px;
+                  display: inline-block;
+                  padding: 2px 8px;
+                  background: #e6f6f3;
+                  color: #0a7e6a;
+                  border: 1px solid #b2e4dc;
+                  border-radius: 3px;
+                  font-size: 9px;
+                  font-weight: 700;
+                  letter-spacing: 0.5px;
+                  text-transform: uppercase;
+                "
+              >
+                Recommended
+              </div>
+            </div>
+
+            <!-- MongoDB -->
+            <div
+              style="
+                background: #fafff8;
+                border: 1.5px solid #b8e8a8;
+                border-top: 3px solid #4caf50;
+                border-radius: 9px;
+                padding: 12px 13px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 8px;
+                "
+              >
+                <div
+                  style="
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 6px;
+                    background: #f0fbf0;
+                    border: 1px solid #b8e8a8;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                  "
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#2E7D32"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"
+                    />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                </div>
+                <div>
+                  <div
+                    style="
+                      font-size: 12px;
+                      font-weight: 700;
+                      color: #2e7d32;
+                      font-family: &quot;Roboto&quot;, sans-serif;
+                    "
+                  >
+                    MongoDB
+                  </div>
+                  <div style="font-size: 10px; color: #6b7685">
+                    NoSQL / Document
+                  </div>
+                </div>
+              </div>
+              <div
+                style="
+                  font-size: 10.5px;
+                  color: #6b7685;
+                  line-height: 1.55;
+                  margin-bottom: 8px;
+                "
+              >
+                Flexible document model ideal for dynamic listing data, nested
+                amenities, and rapidly evolving schemas.
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#2E7D32"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Flexible schema
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#2E7D32"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Fast horizontal scaling
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#2E7D32"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Atlas cloud managed
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#2E7D32"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Rich geospatial queries
+                </div>
+              </div>
+              <div
+                style="
+                  margin-top: 9px;
+                  display: inline-block;
+                  padding: 2px 8px;
+                  background: #f0fbf0;
+                  color: #2e7d32;
+                  border: 1px solid #b8e8a8;
+                  border-radius: 3px;
+                  font-size: 9px;
+                  font-weight: 700;
+                  letter-spacing: 0.5px;
+                  text-transform: uppercase;
+                "
+              >
+                Scale-ready
+              </div>
+            </div>
+
+            <!-- Appwrite -->
+            <div
+              style="
+                background: #fff8ff;
+                border: 1.5px solid #e8c0f0;
+                border-top: 3px solid #9c27b0;
+                border-radius: 9px;
+                padding: 12px 13px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 8px;
+                "
+              >
+                <div
+                  style="
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 6px;
+                    background: #f9f0ff;
+                    border: 1px solid #e8c0f0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                  "
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#7B1FA2"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <path d="M3 9h18M9 21V9" />
+                  </svg>
+                </div>
+                <div>
+                  <div
+                    style="
+                      font-size: 12px;
+                      font-weight: 700;
+                      color: #7b1fa2;
+                      font-family: &quot;Roboto&quot;, sans-serif;
+                    "
+                  >
+                    Appwrite
+                  </div>
+                  <div style="font-size: 10px; color: #6b7685">
+                    BaaS / Open-source
+                  </div>
+                </div>
+              </div>
+              <div
+                style="
+                  font-size: 10.5px;
+                  color: #6b7685;
+                  line-height: 1.55;
+                  margin-bottom: 8px;
+                "
+              >
+                Backend-as-a-Service with built-in database, auth, storage, and
+                functions — all self-hostable or cloud.
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#7B1FA2"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >All-in-one BaaS
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#7B1FA2"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Self-hostable / private
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#7B1FA2"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Auth + storage bundled
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 10px;
+                    color: #1e2530;
+                  "
+                >
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#7B1FA2"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" /></svg
+                  >Open-source &amp; free
+                </div>
+              </div>
+              <div
+                style="
+                  margin-top: 9px;
+                  display: inline-block;
+                  padding: 2px 8px;
+                  background: #f9f0ff;
+                  color: #7b1fa2;
+                  border: 1px solid #e8c0f0;
+                  border-radius: 3px;
+                  font-size: 9px;
+                  font-weight: 700;
+                  letter-spacing: 0.5px;
+                  text-transform: uppercase;
+                "
+              >
+                Self-hosted
+              </div>
+            </div>
+          </div>
+          <!-- /db grid -->
+
+          <!-- Supporting services -->
+          <div
+            style="
+              font-size: 10px;
+              font-weight: 700;
+              letter-spacing: 1.5px;
+              text-transform: uppercase;
+              color: #9ba5b0;
+              margin-bottom: 8px;
+            "
+          >
+            Supporting services
+          </div>
+          <div class="services-grid">
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #6b7685"></div>
+              File storage — Cloudinary
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #6b7685"></div>
+              SMS — Arkesel
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #6b7685"></div>
+              Maps — Google
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #6b7685"></div>
+              Translation — DeepL
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #6b7685"></div>
+              CDN — Vercel
+            </div>
+            <div class="svc-pill">
+              <div class="svc-dot" style="background: #6b7685"></div>
+              Real-time events
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /backend-grid -->
+
+      <!-- ── CENTRE ARROW ── -->
+      <div class="centre-arrow">
+        <div class="flow-arrow">
+          <div class="fa-line"></div>
+          <div class="fa-head"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════
+     TIER 3 — OTA DISTRIBUTION
+════════════════════════════════════════ -->
+      <div class="section-head">
+        <div class="section-label">Tier 3 — OTA distribution layer</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="ota-section">
+        <div class="channex-card">
+          <div class="ch-header">
+            <div class="ch-icon">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#B5620A"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+              </svg>
+            </div>
+            <div>
+              <div class="ch-title">Channex — Channel Manager API</div>
+              <div class="ch-sub">
+                White-label middleware · 50+ OTA connections
+              </div>
+            </div>
+          </div>
+          <p class="ch-desc">
+            Channex acts as the connectivity layer between our platform and all
+            major OTAs. It handles real-time ARI synchronisation (availability,
+            rates, restrictions), two-way booking flow, and webhook-based
+            confirmations — eliminating the need for individual OTA partnership
+            agreements.
+          </p>
+          <div class="ch-tags">
+            <span class="ch-tag">Real-time ARI sync</span>
+            <span class="ch-tag">Two-way bookings</span>
+            <span class="ch-tag">99.9% uptime SLA</span>
+            <span class="ch-tag">Sub-100ms response</span>
+            <span class="ch-tag">50+ OTA channels</span>
+            <span class="ch-tag">Webhook-based</span>
+          </div>
+        </div>
+
+        <div class="sync-mid">
+          <div class="sync-arrow-line right"></div>
+          <div class="sync-text">Push</div>
+          <div style="height: 10px"></div>
+          <div class="sync-arrow-line left"></div>
+          <div class="sync-text">Pull</div>
+        </div>
+
+        <div class="ota-card">
+          <div class="ota-header">
+            <div class="ota-icon">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#6B7685"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" x2="22" y1="12" y2="12" />
+                <path
+                  d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                />
+              </svg>
+            </div>
+            <div>
+              <div class="ota-title">OTA Platforms</div>
+              <div class="ota-sub">Global distribution channels</div>
+            </div>
+          </div>
+          <div class="ota-list">
+            <div class="ota-item">
+              <span class="ota-logo airbnb">Airbnb</span>
+              <span>Global short-term rentals</span>
+            </div>
+            <div class="ota-item">
+              <span class="ota-logo booking">Booking.com</span>
+              <span>International travelers</span>
+            </div>
+            <div class="ota-item">
+              <span class="ota-logo vrbo">Vrbo</span>
+              <span>Vacation rental network</span>
+            </div>
+            <div class="ota-item">
+              <span class="ota-logo expedia">Expedia</span>
+              <span>Corporate &amp; leisure travel</span>
+            </div>
+            <div class="ota-more">
+              + 46 additional OTA &amp; metasearch channels
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /ota-section -->
+
+      <div class="h-rule"></div>
+
+      <!-- ═══════════════════════════════════════
+     PAYMENT GATEWAYS
+════════════════════════════════════════ -->
+      <div class="section-head">
+        <div class="section-label">
+          Payment infrastructure — Ghana-first, globally capable
+        </div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="pay-grid">
+        <!-- PAYSTACK -->
+        <div class="pay-card ps">
+          <div class="recommend-tag">Recommended</div>
+          <div class="pay-logo-area">
+            <div class="pay-logo-box">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1A6B3C"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="20" height="14" x="2" y="5" rx="2" />
+                <path d="M2 10h20" />
+                <path d="M7 15h.01M11 15h2" />
+              </svg>
+            </div>
+            <div>
+              <div class="pay-name">Paystack</div>
+              <div class="pay-tagline">Ghana &amp; Nigeria native</div>
+            </div>
+          </div>
+          <p class="pay-desc">
+            Best local coverage for Mobile Money and card payments. Proven
+            infrastructure for Ghanaian e-commerce.
+          </p>
+          <div class="pay-features">
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1A6B3C"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              MTN MoMo &amp; Telecel Cash
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1A6B3C"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              GHS bank transfer
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1A6B3C"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Visa / Mastercard
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1A6B3C"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Native GHS settlement
+            </div>
+          </div>
+        </div>
+
+        <!-- FLUTTERWAVE -->
+        <div class="pay-card fw">
+          <div class="pay-logo-area">
+            <div class="pay-logo-box">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#B5620A"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"
+                />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                <line x1="9" x2="9.01" y1="9" y2="9" />
+                <line x1="15" x2="15.01" y1="9" y2="9" />
+              </svg>
+            </div>
+            <div>
+              <div class="pay-name">Flutterwave</div>
+              <div class="pay-tagline">Pan-Africa expansion</div>
+            </div>
+          </div>
+          <p class="pay-desc">
+            30+ African countries in one integration. Ideal for scaling beyond
+            Ghana into regional markets.
+          </p>
+          <div class="pay-features">
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#B5620A"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              30+ African countries
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#B5620A"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              MoMo &amp; bank cards
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#B5620A"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              USD / GHS / NGN
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#B5620A"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Virtual accounts
+            </div>
+          </div>
+        </div>
+
+        <!-- HUBTEL -->
+        <div class="pay-card hb">
+          <div class="pay-logo-area">
+            <div class="pay-logo-box">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1F3A5F"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                <path d="M12 18h.01" />
+                <path d="M9 7h6M9 11h6M9 15h3" />
+              </svg>
+            </div>
+            <div>
+              <div class="pay-name">Hubtel</div>
+              <div class="pay-tagline">Ghana-first, USSD-capable</div>
+            </div>
+          </div>
+          <p class="pay-desc">
+            Deep Ghana MoMo integration with USSD fallback for users without
+            smartphones or internet access.
+          </p>
+          <div class="pay-features">
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1F3A5F"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              All 3 Ghana networks
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1F3A5F"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              USSD (no internet)
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1F3A5F"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              GHS native
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1F3A5F"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              SMS receipts
+            </div>
+          </div>
+        </div>
+
+        <!-- STRIPE -->
+        <div class="pay-card st">
+          <div class="pay-logo-area">
+            <div class="pay-logo-box">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4F35C8"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path
+                  d="M12 8c-1.66 0-3 .9-3 2s1.34 2 3 2 3 .9 3 2-1.34 2-3 2M12 6v2M12 16v2"
+                />
+              </svg>
+            </div>
+            <div>
+              <div class="pay-name">Stripe</div>
+              <div class="pay-tagline">International &amp; Sino-African</div>
+            </div>
+          </div>
+          <p class="pay-desc">
+            Global payment standard. Best for Chinese business travelers,
+            expats, and international guests.
+          </p>
+          <div class="pay-features">
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4F35C8"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Visa / Mastercard
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4F35C8"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Apple &amp; Google Pay
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4F35C8"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              USD / EUR / CNY
+            </div>
+            <div class="pay-feat">
+              <svg
+                class="pay-check"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#4F35C8"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Advanced fraud protection
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /pay-grid -->
+
+      <!-- MOBILE MONEY NETWORKS -->
+      <div class="section-head" style="margin-top: 8px">
+        <div class="section-label">Mobile money networks — Ghana</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="momo-grid">
+        <div class="momo-card">
+          <div
+            class="momo-icon"
+            style="background: #fff8e0; border: 1px solid #ffe066"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#B8870A"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1.13h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="momo-name">MTN Mobile Money</div>
+            <div class="momo-desc">
+              Largest network in Ghana · market leader
+            </div>
+          </div>
+        </div>
+        <div class="momo-card">
+          <div
+            class="momo-icon"
+            style="background: #fff0f0; border: 1px solid #ffb3b3"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#C0001E"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1.13h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="momo-name">Telecel Cash</div>
+            <div class="momo-desc">Formerly Vodafone · strong urban base</div>
+          </div>
+        </div>
+        <div class="momo-card">
+          <div
+            class="momo-icon"
+            style="background: #fff3ee; border: 1px solid #ffbb99"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#C04400"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1.13h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="momo-name">AirtelTigo Money</div>
+            <div class="momo-desc">Growing user base · Northern regions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+      <div class="doc-footer">
+        <div class="footer-left">© 2026 Samuel Oppong · samuelsam225@gmail.com · All rights reserved</div>
+        <div class="footer-right">
+          WeStay Architecture v1.0 · Ghana short-term rental platform · June
+          2026
+        </div>
+      </div>
+    </div>
+    <!-- /page -->
+  </body>
+</html>
