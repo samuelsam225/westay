@@ -822,6 +822,106 @@
         justify-content: center;
         margin-bottom: 14px;
       }
+
+      /* ── DB GRID (extracted from inline) ── */
+      .db-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 900px) {
+        .page {
+          padding: 32px 20px 48px;
+        }
+
+        .doc-header {
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .doc-header-right {
+          text-align: left;
+        }
+
+        .doc-title {
+          font-size: 26px;
+        }
+
+        .tier-grid,
+        .flow-arrows,
+        .momo-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .backend-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .db-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .ota-section {
+          grid-template-columns: 1fr;
+        }
+
+        .sync-mid {
+          flex-direction: row;
+          justify-content: center;
+          padding: 8px 0;
+          gap: 16px;
+        }
+
+        .pay-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .doc-footer {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          padding: 20px 14px 36px;
+        }
+
+        .doc-title {
+          font-size: 20px;
+        }
+
+        .doc-subtitle {
+          font-size: 13px;
+        }
+
+        .pay-grid,
+        .db-grid,
+        .services-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .tier-header {
+          padding: 14px 16px 12px;
+        }
+
+        .feat-item {
+          padding: 8px 16px;
+        }
+
+        .backend-card {
+          padding: 16px 18px;
+        }
+
+        .channex-card,
+        .ota-card {
+          padding: 16px 18px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1555,14 +1655,7 @@
           </div>
 
           <!-- THREE DB CARDS -->
-          <div
-            style="
-              display: grid;
-              grid-template-columns: 1fr 1fr 1fr;
-              gap: 10px;
-              margin-bottom: 14px;
-            "
-          >
+          <div class="db-grid">
             <!-- Supabase -->
             <div
               style="
